@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VDM 2026 — Feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F2EFE6;
+    --paper: #FBF9F4;
+    --ink: #20302B;
+    --ink-soft: #56645F;
+    --line: #DAD4C3;
+    --accent: #2F6F62;      /* trail teal */
+    --accent-soft: #E4EEEA;
+    --way: #C08A2E;         /* waymarker gold */
+    --way-soft: #F5E9D2;
+    --danger: #B5482F;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap{
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 20px 100px;
+  }
+
+  header.hero{
+    position: relative;
+    padding: 8px 0 36px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 40px;
+  }
+  .eyebrow{
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(32px, 6vw, 44px);
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .hero p{
+    color: var(--ink-soft);
+    max-width: 56ch;
+    margin: 0;
+    font-size: 15.5px;
+  }
+  .date-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    background: var(--way-soft);
+    color: #7A5714;
+    border: 1px solid #E3CE9A;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Loading / error states */
+  .loading-state, .load-error{
+    text-align:center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+  .load-error{ display:none; color: var(--danger); }
+  .spinner{
+    width: 28px; height:28px;
+    border-radius:50%;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent);
+    margin: 0 auto 16px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  /* Anonymity toggle card */
+  .anon-card{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 44px;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+  .anon-card input[type=checkbox]{
+    width: 20px; height: 20px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    flex-shrink:0;
+  }
+  .anon-card label{ font-weight: 600; cursor:pointer; }
+  .anon-card .sub{ color: var(--ink-soft); font-size: 13.5px; font-weight: 400; margin-top:3px; }
+
+  /* Identity fields */
+  .identity{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 44px;
+    transition: opacity .2s ease;
+  }
+  .identity.disabled{ opacity: .4; pointer-events:none; }
+  @media (max-width: 560px){ .identity{ grid-template-columns: 1fr; } }
+
+  .field label{
+    display:block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .field input[type=text], .field input[type=email]{
+    width:100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14.5px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .field input:focus, textarea:focus, select:focus{
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Trail / waypoint structure */
+  .trail{
+    position: relative;
+    padding-left: 34px;
+  }
+  .trail::before{
+    content:"";
+    position:absolute;
+    left: 11px;
+    top: 6px;
+    bottom: 30px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .waypoint{
+    position: relative;
+    margin-bottom: 46px;
+  }
+  .waypoint-marker{
+    position:absolute;
+    left: -34px;
+    top: 2px;
+    width: 24px; height:24px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .waypoint-title{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 21px;
+    margin: 0 0 2px;
+  }
+  .waypoint-desc{
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    margin: 0 0 20px;
+  }
+
+  .question{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px 20px;
+    margin-bottom: 14px;
+  }
+  .q-label{
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    display:block;
+  }
+  .q-num{
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+
+  /* Likert scale */
+  .scale{
+    display:flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .scale-opt{
+    flex:1;
+    text-align:center;
+  }
+  .scale-opt input{ display:none; }
+  .scale-opt .dot-label{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+    padding: 6px 2px;
+    border-radius: 8px;
+    transition: background .15s ease;
+  }
+  .scale-opt .dot{
+    width: 26px; height:26px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--paper);
+    transition: all .15s ease;
+  }
+  .scale-opt .txt{
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height:1.2;
+  }
+  .scale-opt input:checked + .dot-label .dot{
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .scale-opt input:checked + .dot-label .txt{
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .scale-opt .dot-label:hover .dot{ border-color: var(--accent); }
+
+  /* Choice chips (yes/no/multi-choice) */
+  .chips{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chip{ position:relative; }
+  .chip input{ display:none; }
+  .chip label{
+    display:inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13.5px;
+    cursor: pointer;
+    background: var(--paper);
+    transition: all .15s ease;
+  }
+  .chip input:checked + label{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .chip label:hover{ border-color: var(--accent); }
+
+  textarea{
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14.5px;
+    resize: vertical;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .optional-tag{
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-left: 6px;
+  }
+
+  /* Submit */
+  .submit-row{
+    margin-top: 40px;
+    padding-left: 34px;
+    display:flex;
+    align-items:center;
+    gap: 16px;
+  }
+  button.submit-btn{
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .12s ease, background .15s ease;
+  }
+  button.submit-btn:hover{ background: #285f53; }
+  button.submit-btn:active{ transform: scale(.98); }
+  button.submit-btn:disabled{ background: #9DB5AF; cursor: not-allowed; }
+
+  .status-msg{
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .status-msg.error{ color: var(--danger); font-weight:600; }
+
+  .validation-hint{
+    font-size: 12.5px;
+    color: var(--danger);
+    margin-top: 8px;
+    display:none;
+  }
+  .question.invalid{ border-color: var(--danger); }
+  .question.invalid .validation-hint{ display:block; }
+
+  /* Success state */
+  .success-screen{
+    display:none;
+    text-align:center;
+    padding: 60px 20px;
+  }
+  .success-screen .mark{
+    width:56px; height:56px;
+    border-radius:50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+  .success-screen h2{
+    font-family:'Fraunces', serif;
+    font-size: 26px;
+    margin: 0 0 8px;
+  }
+  .success-screen p{ color: var(--ink-soft); max-width: 42ch; margin: 0 auto; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; scroll-behavior: auto !important; }
+    .spinner{ animation: none; }
+  }
+
+  @media (max-width: 480px){
+    .scale{ gap: 4px; }
+    .scale-opt .txt{ display:none; }
+    .scale-opt:first-child .txt, .scale-opt:last-child .txt{ display:block; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Post-event survey</div>
+    <h1>VDM 2026 Feedback</h1>
+    <p>Your input shapes how VDM is planned and communicated next year. It takes about 4 minutes to complete.</p>
+    <span class="date-chip">🗓 Event window: 1 May 2026 – 30 June 2026</span>
+  </header>
+
+  <div class="loading-state" id="loadingState">
+    <div class="spinner"></div>
+    Loading the questionnaire…
+  </div>
+
+  <div class="load-error" id="loadError">
+    Couldn't load the questionnaire. Please check your connection, or reopen this page in a moment.
+  </div>
+
+  <form id="feedbackForm" style="display:none;">
+
+    <div class="anon-card">
+      <input type="checkbox" id="anonToggle" />
+      <div>
+        <label for="anonToggle">Submit this feedback anonymously</label>
+        <div class="sub">If checked, your name and email won't be collected or stored with your responses.</div>
+      </div>
+    </div>
+
+    <div class="identity" id="identityBlock">
+      <div class="field">
+        <label for="fullName">Name</label>
+        <input type="text" id="fullName" placeholder="Your name" />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" />
+      </div>
+    </div>
+
+    <div class="trail" id="trailContainer">
+      <!-- Waypoints and questions are rendered here from the Questionnaire tab -->
+    </div>
+
+    <div class="submit-row">
+      <button type="submit" class="submit-btn" id="submitBtn">Submit feedback</button>
+      <span class="status-msg" id="statusMsg"></span>
+    </div>
+  </form>
+
+  <div class="success-screen" id="successScreen">
+    <div class="mark">✓</div>
+    <h2>Thank you for your feedback</h2>
+    <p>Your response has been recorded and will help shape VDM 2027.</p>
+  </div>
+
+</div>
+
+<script>
+  // ⬇️ Paste your deployed Google Apps Script Web App URL here
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQkPXjuhZgFc0SXEqeRxhbiApnWB2acyKBylsHs45S5vJu6RRykhPv0Ma7g_Ogpr6B/exec";
+
+  const loadingState = document.getElementById('loadingState');
+  const loadError = document.getElementById('loadError');
+  const form = document.getElementById('feedbackForm');
+  const trailContainer = document.getElementById('trailContainer');
+  const anonToggle = document.getElementById('anonToggle');
+  const identityBlock = document.getElementById('identityBlock');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusMsg = document.getElementById('statusMsg');
+  const successScreen = document.getElementById('successScreen');
+
+  let QUESTIONS = [];
+
+  // ---------- Load questions via JSONP (avoids Apps Script CORS limits) ----------
+  function loadQuestions() {
+    return new Promise((resolve, reject) => {
+      const callbackName = 'vdmCallback_' + Date.now();
+      const timeout = setTimeout(() => {
+        cleanup();
+        reject(new Error('Timed out loading questions'));
+      }, 12000);
+
+      function cleanup() {
+        clearTimeout(timeout);
+        delete window[callbackName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[callbackName] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+
+      const script = document.createElement('script');
+      script.src = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'callback=' + callbackName;
+      script.onerror = () => { cleanup(); reject(new Error('Failed to load questions')); };
+      document.body.appendChild(script);
+    });
+  }
+
+  // ---------- Render helpers ----------
+  function scaleOptionHtml(qId, index, label) {
+    const value = index + 1;
+    const id = `${qId}-${value}`;
+    return `
+      <div class="scale-opt">
+        <input type="radio" name="${qId}" id="${id}" value="${escapeAttr(String(value))}">
+        <label class="dot-label" for="${id}"><span class="dot"></span><span class="txt">${escapeHtml(label)}</span></label>
+      </div>`;
+  }
+
+  function chipOptionHtml(qId, index, label) {
+    const id = `${qId}-${index}`;
+    return `
+      <div class="chip">
+        <input type="radio" name="${qId}" id="${id}" value="${escapeAttr(label)}">
+        <label for="${id}">${escapeHtml(label)}</label>
+      </div>`;
+  }
+
+  function questionHtml(q, num) {
+    let body = '';
+    if (q.type === 'scale') {
+      body = `<div class="scale">${q.options.map((o, i) => scaleOptionHtml(q.id, i, o)).join('')}</div>`;
+    } else if (q.type === 'choice') {
+      body = `<div class="chips">${q.options.map((o, i) => chipOptionHtml(q.id, i, o)).join('')}</div>`;
+    } else {
+      body = `<textarea id="${q.id}" name="${q.id}" placeholder="Share your thoughts..."></textarea>`;
+    }
+
+    const numLabel = num ? `<span class="q-num">${num}.</span>` : '';
+    const optionalTag = q.required ? '' : '<span class="optional-tag">Optional</span>';
+    const hint = q.type !== 'text' ? '<div class="validation-hint">Please select an option.</div>' : '';
+
+    return `
+      <div class="question" data-q="${q.id}" data-required="${q.required}" data-type="${q.type}">
+        <span class="q-label">${numLabel}${escapeHtml(q.text)}${optionalTag}</span>
+        ${body}
+        ${hint}
+      </div>`;
+  }
+
+  function renderForm(questions) {
+    QUESTIONS = questions;
+
+    // Group by section, preserving first-seen order
+    const sections = [];
+    const sectionMap = {};
+    questions.forEach(q => {
+      const key = q.section || 'General';
+      if (!sectionMap[key]) {
+        sectionMap[key] = { title: key, description: q.sectionDescription || '', questions: [] };
+        sections.push(sectionMap[key]);
+      }
+      sectionMap[key].questions.push(q);
+    });
+
+    let objectiveCounter = 0;
+    const html = sections.map((sec, idx) => {
+      const qHtml = sec.questions.map(q => {
+        const isObjective = q.type !== 'text';
+        if (isObjective) objectiveCounter++;
+        return questionHtml(q, isObjective ? objectiveCounter : null);
+      }).join('');
+
+      return `
+        <div class="waypoint">
+          <div class="waypoint-marker">${idx + 1}</div>
+          <h2 class="waypoint-title">${escapeHtml(sec.title)}</h2>
+          <p class="waypoint-desc">${escapeHtml(sec.description)}</p>
+          ${qHtml}
+        </div>`;
+    }).join('');
+
+    trailContainer.innerHTML = html;
+
+    // Wire up "clear invalid state on answer" for objective questions
+    questions.filter(q => q.type !== 'text').forEach(q => {
+      form.querySelectorAll(`input[name="${q.id}"]`).forEach(input => {
+        input.addEventListener('change', () => {
+          form.querySelector(`.question[data-q="${q.id}"]`).classList.remove('invalid');
+        });
+      });
+    });
+
+    loadingState.style.display = 'none';
+    form.style.display = 'block';
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/"/g, '&quot;');
+  }
+
+  // ---------- Anonymity toggle ----------
+  anonToggle.addEventListener('change', () => {
+    identityBlock.classList.toggle('disabled', anonToggle.checked);
+    if (anonToggle.checked) {
+      document.getElementById('fullName').value = '';
+      document.getElementById('email').value = '';
+    }
+  });
+
+  // ---------- Validation ----------
+  function validate() {
+    let valid = true;
+    let firstInvalid = null;
+    QUESTIONS.filter(q => q.required && q.type !== 'text').forEach(q => {
+      const checked = form.querySelector(`input[name="${q.id}"]:checked`);
+      const box = form.querySelector(`.question[data-q="${q.id}"]`);
+      if (!checked) {
+        valid = false;
+        box.classList.add('invalid');
+        if (!firstInvalid) firstInvalid = box;
+      } else {
+        box.classList.remove('invalid');
+      }
+    });
+    return { valid, firstInvalid };
+  }
+
+  // ---------- Submit ----------
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    statusMsg.textContent = '';
+    statusMsg.classList.remove('error');
+
+    const { valid, firstInvalid } = validate();
+    if (!valid) {
+      statusMsg.textContent = 'Please answer all objective questions before submitting.';
+      statusMsg.classList.add('error');
+      if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    if (SCRIPT_URL.includes('PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE')) {
+      statusMsg.textContent = 'Form is not yet connected to a spreadsheet. Add the Apps Script URL in the code.';
+      statusMsg.classList.add('error');
+      return;
+    }
+
+    const isAnonymous = anonToggle.checked;
+    const answers = {};
+    QUESTIONS.forEach(q => {
+      if (q.type === 'text') {
+        const el = document.getElementById(q.id);
+        answers[q.id] = el ? el.value.trim() : '';
+      } else {
+        const checked = form.querySelector(`input[name="${q.id}"]:checked`);
+        answers[q.id] = checked ? checked.value : '';
+      }
+    });
+
+    const payload = {
+      timestamp: new Date().toISOString(),
+      isAnonymous: isAnonymous ? 'Yes' : 'No',
+      name: isAnonymous ? '' : document.getElementById('fullName').value.trim(),
+      email: isAnonymous ? '' : document.getElementById('email').value.trim(),
+      answers: answers
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      form.style.display = 'none';
+      successScreen.style.display = 'block';
+      successScreen.scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      statusMsg.textContent = 'Something went wrong submitting your feedback. Please try again.';
+      statusMsg.classList.add('error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit feedback';
+    }
+  });
+
+  // ---------- Init ----------
+  (async function init() {
+    if (SCRIPT_URL.includes('PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE')) {
+      loadingState.style.display = 'none';
+      loadError.style.display = 'block';
+      loadError.textContent = 'This form isn\'t connected to a spreadsheet yet. Add your Apps Script URL in the code to load questions.';
+      return;
+    }
+    try {
+      const data = await loadQuestions();
+      if (!data.questions || !data.questions.length) {
+        throw new Error('No active questions returned');
+      }
+      renderForm(data.questions);
+    } catch (err) {
+      loadingState.style.display = 'none';
+      loadError.style.display = 'block';
+    }
+  })();
+</script>
+
+</body>
+</html>
